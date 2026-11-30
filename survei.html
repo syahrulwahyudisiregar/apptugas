@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<title>Survei Guru - SMPN 7 PADANGSIDIMPUAN</title>
+<link rel="icon" href="icon-portal-192.png">
+<link rel="apple-touch-icon" href="icon-portal-192.png">
+<link rel="stylesheet" href="style.css?v=Reg04">
+</head>
+<body>
+
+<!-- ===================== HALAMAN: MASUK DAN DAFTAR (sama dengan link biasa) ===================== -->
+<!-- ===================== HALAMAN: MASUK ===================== -->
+<div id="h-login" class="halaman">
+  <div class="wadah">
+    <h1 class="judul-sekolah js-sekolah"></h1>
+    <p class="sub">Portal Siswa</p>
+    <div class="kartu">
+      <label for="lg-nama">Nama</label>
+      <div class="saran-wrap">
+        <input id="lg-nama" class="isian" type="text" autocomplete="off" autocapitalize="words" placeholder="Ketik awal nama">
+        <div id="lg-saran" class="saran"></div>
+      </div>
+      <label for="lg-kelas">Kelas</label>
+      <select id="lg-kelas" class="isian"></select>
+      <label for="lg-pw">Password</label>
+      <div class="pw-wrap">
+        <input id="lg-pw" class="isian" type="password" maxlength="6" autocomplete="off" autocapitalize="off" placeholder="6 huruf atau angka">
+        <button type="button" class="mata" data-target="lg-pw" aria-label="Lihat password">👁️</button>
+      </div>
+      <div id="lg-galat" class="galat"></div>
+      <button id="lg-masuk" class="btn">Masuk</button>
+      <p class="tengah" style="margin:14px 0 0">Belum punya akun? <a href="#" id="lg-daftar">Daftar</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== HALAMAN: DAFTAR ===================== -->
+<div id="h-daftar" class="halaman">
+  <div class="wadah">
+    <h1 class="judul-sekolah js-sekolah"></h1>
+    <p class="sub">Daftar Akun Baru</p>
+    <div class="kartu">
+      <div id="df-status" class="info"></div>
+      <label for="df-nama">Nama</label>
+      <div class="saran-wrap">
+        <input id="df-nama" class="isian" type="text" autocomplete="off" autocapitalize="words" placeholder="Ketik awal nama lalu pilih">
+        <div id="df-saran" class="saran"></div>
+      </div>
+      <div id="dg-nama" class="galat"></div>
+      <label for="df-kelas">Kelas</label>
+      <select id="df-kelas" class="isian"></select>
+      <label for="df-pw">Password</label>
+      <div class="pw-wrap">
+        <input id="df-pw" class="isian" type="password" maxlength="6" autocomplete="off" autocapitalize="off" placeholder="6 huruf atau angka">
+        <button type="button" class="mata" data-target="df-pw" aria-label="Lihat password">👁️</button>
+      </div>
+      <div id="df-hitung" class="hitung">0/6</div>
+      <div id="dg-pw" class="galat"></div>
+      <label for="df-pw2">Ulangi password</label>
+      <div class="pw-wrap">
+        <input id="df-pw2" class="isian" type="password" maxlength="6" autocomplete="off" autocapitalize="off" placeholder="Ketik ulang password">
+        <button type="button" class="mata" data-target="df-pw2" aria-label="Lihat password">👁️</button>
+      </div>
+      <div id="dg-pw2" class="galat"></div>
+      <div id="dg-umum" class="galat"></div>
+      <button id="df-daftar" class="btn" disabled>Daftar</button>
+      <button id="df-kembali" class="btn sekunder">Kembali</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== HALAMAN: MENU (satu kartu) ===================== -->
+<style>
+.sapa{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sapa b{display:block;font-size:18px}
+.sapa span{color:var(--abu);font-size:14px}
+.kartu-materi{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;font-family:inherit;font-size:16px;color:var(--teks);cursor:pointer}
+.kartu-materi:active{background:var(--utama-muda)}
+.kartu-materi .ikon{font-size:34px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--utama-muda);border-radius:14px;flex:none}
+.kartu-materi .isi{flex:1}
+.kartu-materi .isi b{display:block;font-size:18px;margin-bottom:6px}
+.lencana{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
+.lencana.terkunci{background:#94a3b8}
+.lencana.dikerjakan{background:var(--utama)}
+.lencana.menunggu{background:var(--oranye)}
+.lencana.nilai{background:var(--hijau)}
+.input-kode{text-align:center;font-size:20px;letter-spacing:2px}
+</style>
+<style>
+.nav-bawah{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;box-shadow:0 -2px 8px rgba(15,23,42,.1);padding-bottom:env(safe-area-inset-bottom)}
+.nav-bawah .in{max-width:480px;margin:0 auto;padding:10px 16px;display:flex;gap:10px}
+.nav-bawah .btn{margin-top:0;flex:1}
+.vt-hitung{flex:none;align-self:center;font-weight:700;font-size:14px;color:var(--utama-gelap)}
+textarea.isian{resize:none;min-height:110px}
+body[data-hal="survei"] .versi,body[data-hal="surveiGuru"] .versi{bottom:calc(80px + env(safe-area-inset-bottom))}
+</style>
+<div id="h-materi" class="halaman">
+  <div class="wadah">
+    <h1 class="judul-sekolah js-sekolah"></h1>
+    <div class="kartu sapa">
+      <div><b id="sv-nama"></b></div>
+      <button id="sv-keluar" class="btn sekunder kecil">Keluar</button>
+    </div>
+    <div class="kartu">
+      <button id="sv-kartu" type="button" class="kartu-materi">
+        <div class="ikon">📋</div>
+        <div class="isi"><b style="margin-bottom:0">Survei Guru</b></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== HALAMAN: DAFTAR KARTU GURU ===================== -->
+<div id="h-survei" class="halaman">
+  <div class="wadah" style="padding-bottom:100px">
+    <button id="sv-kembali" class="btn sekunder kecil" type="button">← Kembali</button>
+    <h1 class="judul-sekolah">Survei Guru</h1>
+    <div id="sv-info" class="info"></div>
+    <div id="sv-daftar"></div>
+  </div>
+  <div class="nav-bawah"><div class="in"><span id="sv-hitung" class="vt-hitung"></span><button id="sv-kirim" class="btn" type="button" disabled>Kirim</button></div></div>
+</div>
+
+<!-- ===================== HALAMAN: ISIAN SATU GURU ===================== -->
+<div id="h-surveiGuru" class="halaman">
+  <div class="wadah" style="padding-bottom:100px">
+    <button id="sv-kembali2" class="btn sekunder kecil" type="button">← Kembali</button>
+    <h1 id="sv-g-nama" class="judul-sekolah"></h1>
+    <div class="kartu">
+      <label for="sv-t1" style="margin-top:0">Yang kamu sukai dari guru ini</label>
+      <textarea id="sv-t1" class="isian" maxlength="300" placeholder="Tulis di sini"></textarea>
+      <div id="sv-h1" class="hitung"></div>
+    </div>
+    <div class="kartu">
+      <label for="sv-t2" style="margin-top:0">Yang tidak kamu sukai dari guru ini</label>
+      <textarea id="sv-t2" class="isian" maxlength="300" placeholder="Tulis di sini"></textarea>
+      <div id="sv-h2" class="hitung"></div>
+    </div>
+    <div class="kartu">
+      <label for="sv-t3" style="margin-top:0">Saran untuk guru ini</label>
+      <textarea id="sv-t3" class="isian" maxlength="300" placeholder="Tulis di sini"></textarea>
+      <div id="sv-h3" class="hitung"></div>
+    </div>
+  </div>
+  <div class="nav-bawah"><div class="in"><button id="sv-simpan" class="btn" type="button" disabled>Simpan</button></div></div>
+</div>
+
+<div class="versi"></div>
+<div id="toast"></div>
+
+<script>window.MODE = 'survei';</script>
+<script src="app.js?v=Reg05"></script>
+</body>
+</html>

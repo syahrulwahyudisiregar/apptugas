@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b21b6">
+<title>Survei Guru (Guru) - SMPN 7 PADANGSIDIMPUAN</title>
+<link rel="icon" href="icon-guru-192.png">
+<link rel="apple-touch-icon" href="icon-guru-192.png">
+<link rel="stylesheet" href="style.css?v=Reg04">
+<style>
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.gs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:14px}
+.gs-kartu{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:14px;border:2px solid;text-align:left;font-family:inherit;font-size:15px;color:var(--teks);cursor:pointer;min-height:68px}
+.gs-kartu small{font-size:13px;color:#334155}
+.gs-kartu.hijau{background:#dcfce7;border-color:#16a34a}
+.gs-kartu.kuning{background:#fef9c3;border-color:#ca8a04}
+.gs-kartu.merah{background:#fee2e2;border-color:#dc2626}
+.gs-kartu:active{filter:brightness(.94)}
+.gs-guru{font-weight:800;color:var(--utama-gelap);padding-bottom:8px;border-bottom:1px solid var(--garis)}
+.gs-tanya{font-size:12px;font-weight:700;color:var(--abu);margin-top:10px}
+.gs-jawab{white-space:pre-wrap;word-break:break-word;margin-top:2px}
+.gs-jawab .kosong{color:#94a3b8}
+</style>
+</head>
+<body>
+
+<!-- ===================== HALAMAN: MASUK GURU ===================== -->
+<div id="h-guruLogin" class="halaman">
+  <div class="wadah">
+    <h1 class="judul-sekolah js-sekolah"></h1>
+    <p class="sub">Mode Guru</p>
+    <div class="kartu">
+      <label for="gl-kode">Kode guru</label>
+      <input id="gl-kode" class="isian" type="password" autocomplete="off" autocapitalize="off" placeholder="Masukkan kode guru">
+      <div id="gl-galat" class="galat"></div>
+      <button id="gl-masuk" class="btn">Masuk</button>
+      <button id="gl-kembali" class="btn sekunder" style="display:none">Kembali</button>
+    </div>
+  </div>
+</div>
+
+<!-- Halaman perantara: setelah login langsung diteruskan ke daftar murid -->
+<div id="h-guruMenu" class="halaman">
+  <div class="wadah">
+    <div class="menu-grid"></div>
+    <button id="gm-keluar" class="btn sekunder">Keluar</button>
+  </div>
+</div>
+
+<!-- ===================== HALAMAN: DAFTAR MURID VII-1 ===================== -->
+<div id="h-guruSurvei" class="halaman">
+  <div class="wadah lebar">
+    <h1 class="judul-sekolah">Survei Guru VII-1</h1>
+    <div class="kartu">
+      <div id="gs-info" class="info"></div>
+      <button id="gs-muat" class="btn sekunder" type="button">Muat ulang</button>
+    </div>
+    <div id="gs-daftar" class="gs-grid"></div>
+    <button id="gs-keluar" class="btn sekunder">Keluar</button>
+  </div>
+</div>
+
+<!-- ===================== HALAMAN: JAWABAN SATU MURID ===================== -->
+<div id="h-guruSurveiMurid" class="halaman">
+  <div class="wadah lebar" style="max-width:720px">
+    <button id="gsm-kembali" class="btn sekunder kecil" type="button">← Kembali</button>
+    <h1 id="gsm-nama" class="judul-sekolah"></h1>
+    <div class="kartu">
+      <div id="gsm-status" class="info"></div>
+      <button id="gsm-buka" class="btn sekunder" type="button" style="display:none">🔓 Buka kunci</button>
+    </div>
+    <div id="gsm-daftar"></div>
+  </div>
+</div>
+
+<div class="versi"></div>
+<div id="toast"></div>
+
+<script>window.MODE = 'gurusurvei';</script>
+<script src="app.js?v=Reg05"></script>
+</body>
+</html>
