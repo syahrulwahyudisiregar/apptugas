@@ -1043,7 +1043,7 @@ var HALAMAN_MASUK = (MODE === 'guru' || MODE === 'gurusurvei') ? 'guruLogin' : '
 
 
 var API_URL = 'https://script.google.com/macros/s/AKfycbwI0ZmnStm9K8N5d54A6ZdctFu9hcX2v2G_k3XRIO_7tWkS5kaHjM95Z-u3igTRd4QrgA/exec';
-var VERSI = 'Version.Reg04';
+var VERSI = 'Version.Reg06';
 var SEKOLAH = 'SMPN 7 PADANGSIDIMPUAN';
 var PANJANG_PW = 6;
 var KELAS = [];
@@ -1168,7 +1168,7 @@ function go(nama, param) {
   window.scrollTo(0, 0);
   if (PAGES[nama] && PAGES[nama].buka) PAGES[nama].buka(param);
 }
-var KEMBALI_GURU = { guruKelas: 'guruMenu', guruMurid: 'guruMenu', guruKode: 'guruMenu', guruTugas: 'guruMenu', guruRekap: 'guruTugas', guruRemedi: 'guruTugas', guruNilai: 'guruTugas', guruRekapMenu: 'guruMenu', guruVoting: 'guruMenu', guruAlasan: 'guruMenu' };
+var KEMBALI_GURU = { guruKelas: 'guruMenu', guruMurid: 'guruMenu', guruKode: 'guruMenu', guruTugas: 'guruMenu', guruRekap: 'guruTugas', guruRemedi: 'guruTugas', guruNilai: 'guruTugas', guruRekapMenu: 'guruMenu', guruVoting: 'guruMenu', guruAlasan: 'guruMenu', guruWajah: 'guruMenu' };
 function gambarKembaliGuru(nama) { var b = $('btn-kembali-guru'); if (b) b.classList.toggle('tampil', !!KEMBALI_GURU[nama]); }
 document.addEventListener('click', function (e) {
   var b = e.target.closest ? e.target.closest('#btn-kembali-guru') : null;
@@ -1177,7 +1177,7 @@ document.addEventListener('click', function (e) {
   go(KEMBALI_GURU[S.hal] || 'guruMenu');
 });
 function keluar() {
-  hapusLokal('app_status'); hapusLokal('app_voting'); VOTING = { tampil: false }; if (typeof STATUS_MATERI !== 'undefined') STATUS_MATERI = {};
+  hapusLokal('app_status'); hapusLokal('app_voting'); hapusLokal('app_wajah'); VOTING = { tampil: false }; WAJAH = { tampil: false }; if (typeof STATUS_MATERI !== 'undefined') STATUS_MATERI = {};
   S.token = ''; S.murid = null; S.role = null; S.param = null;
   go(HALAMAN_MASUK);
 }
@@ -1323,6 +1323,7 @@ window.addEventListener('load', boot);
 // ===================== HALAMAN PILIH MATERI =====================
 var STATUS_MATERI = {};
 var VOTING = { tampil: false };
+var WAJAH = { tampil: false };   // kartu Foto Wajah: tampil dan sudah dikirim atau belum
 var LABEL_STATUS = { terkunci: 'Terkunci', dikerjakan: 'Sedang dikerjakan', menunggu: 'Menunggu dicek', nilai: 'Nilai tampil' };
 
 function semuaNilaiSt(st) {
@@ -1362,8 +1363,16 @@ function kartuVoting() {
     '<div class="ikon">🗳️</div><div class="isi"><b>Voting Guru Terfavorit</b>' +
     '<span class="lencana ' + (sudah ? 'terkunci' : 'dikerjakan') + '">' + (sudah ? 'Sudah memilih' : 'Pilih 2 guru') + '</span></div></button></div>';
 }
+function kartuWajah() {
+  if (MODE_UJIAN || !WAJAH || !WAJAH.tampil) return '';
+  var sudah = !!WAJAH.sudah;
+  return '<div class="kartu' + (sudah ? ' vt-mati' : '') + '"><button class="kartu-materi" data-id="wajah">' +
+    '<div class="ikon">📷</div><div class="isi"><b>Foto Wajah</b>' +
+    '<span class="lencana ' + (sudah ? 'terkunci' : 'dikerjakan') + '">' + (sudah ? 'Sudah dikirim' : 'Belum dikirim') + '</span></div></button></div>';
+}
 function gambarMateri() {
   var h = '';
+  h += kartuWajah();
   h += kartuVoting();
   var urut = MATERI.slice().sort(function (a, b) {
     var sa = STATUS_MATERI[a.id] || {}, sb = STATUS_MATERI[b.id] || {};
@@ -1388,8 +1397,8 @@ function gambarMateri() {
 function muatStatusMateri() {
   $('mt-info').textContent = 'Memuat status materi...';
   return api('statusMateri').then(function (r) {
-    if (r && r.ok) { STATUS_MATERI = r.materi || {}; VOTING = r.voting || { tampil: false }; $('mt-info').textContent = ''; simpanLokal('app_status', STATUS_MATERI); simpanLokal('app_voting', VOTING); }
-    else { STATUS_MATERI = bacaLokal('app_status', {}); VOTING = bacaLokal('app_voting', { tampil: false }); $('mt-info').textContent = (r && r.pesan) || 'Gagal memuat status.'; }
+    if (r && r.ok) { STATUS_MATERI = r.materi || {}; VOTING = r.voting || { tampil: false }; WAJAH = r.wajah || { tampil: false }; $('mt-info').textContent = ''; simpanLokal('app_status', STATUS_MATERI); simpanLokal('app_voting', VOTING); simpanLokal('app_wajah', WAJAH); }
+    else { STATUS_MATERI = bacaLokal('app_status', {}); VOTING = bacaLokal('app_voting', { tampil: false }); WAJAH = bacaLokal('app_wajah', { tampil: false }); $('mt-info').textContent = (r && r.pesan) || 'Gagal memuat status.'; }
     gambarMateri();
   });
 }
@@ -1420,6 +1429,7 @@ function mintaKode(judulMateri, pesanGalat) {
 
 async function bukaMateri(id) {
   if (id === 'voting') { if (VOTING && VOTING.sudah) toast('Kamu sudah memilih'); else go('voting'); return; }
+  if (id === 'wajah') { if (WAJAH && WAJAH.sudah) toast('Foto sudah dikirim'); else go('wajah'); return; }
   var m = MATERI.filter(function (x) { return x.id === id; })[0];
   var st = STATUS_MATERI[id] || { status: 'terkunci' };
 
@@ -1463,6 +1473,7 @@ PAGES.materi = {
     $('mt-pindah').textContent = (m.kelasSoal && m.kelasSoal !== m.kelas) ? 'Kelasmu sekarang ' + m.kelas + ' (dipindah guru). Kode soal mengikuti kelas barumu.' : '';
     STATUS_MATERI = bacaLokal('app_status', {});
     VOTING = bacaLokal('app_voting', { tampil: false });
+    WAJAH = bacaLokal('app_wajah', { tampil: false });
     gambarMateri();
     muatStatusMateri();
   }
@@ -2243,7 +2254,7 @@ function muatRekapSemua() {
       MATERI.map(function () { return '<col style="width:' + lm + '%">'; }).join('') + '</colgroup><tr><th>No</th><th>Nama</th>' +
       MATERI.map(function (m) { return '<th>' + esc(singkatMateri(m.judul)) + '</th>'; }).join('') + '</tr>';
     baris.forEach(function (x, i) {
-      h += '<tr><td>' + (i + 1) + '</td><td class="n">' + esc(x.nama) + '</td>';
+      h += '<tr><td>' + (i + 1) + '</td><td class="n"><button type="button" class="rk-nama" data-id="' + esc(x.id || '') + '" data-nama="' + esc(x.nama) + '">' + esc(x.nama) + '</button>' + (x.wajah ? ' <span class="rk-cam" title="Foto wajah sudah ada">📷</span>' : '') + '</td>';
       MATERI.forEach(function (m) {
         var c = (x.sel && x.sel[m.id]) || { nilai: '', tunggu: false };
         var ada = c.nilai !== '' && c.nilai != null;
@@ -2673,6 +2684,65 @@ INIT.push(function () {
   };
 });
 
+// ===================== FOTO WAJAH (MURID) =====================
+var WJ = { data: '', kirim: false };
+function wjLayar(isi) {   // true = tampilkan isian dan tombol Kirim, false = memuat atau galat
+  $('wj-isi').style.display = isi ? '' : 'none';
+  $('wj-bar').style.display = isi ? '' : 'none';
+  window.scrollTo(0, 0);
+}
+function wjGambar() {
+  var box = $('wj-pratinjau'), ada = !!WJ.data;
+  box.innerHTML = '';
+  if (ada) { var im = document.createElement('img'); im.alt = 'Pratinjau foto wajah'; im.src = WJ.data; box.appendChild(im); }
+  else box.textContent = 'Belum ada foto';
+  $('wj-kirim').disabled = !ada;
+}
+async function wjFile(file) {
+  setGalat('wj-galat', '');
+  if (!file) return;
+  try { WJ.data = await kecilkan(file); }   // dikecilkan di HP (sisi terpanjang 1024px, JPEG) sebelum dikirim
+  catch (e) { setGalat('wj-galat', 'Foto tidak bisa dibaca. Coba foto lain.'); return; }
+  wjGambar();
+}
+PAGES.wajah = {
+  buka: function () {
+    if (MODE_UJIAN || S.role !== 'murid' || !S.token) { go('materi'); return; }
+    WJ.data = ''; WJ.kirim = false; setGalat('wj-galat', ''); wjLayar(false); wjGambar();
+    $('wj-info').textContent = 'Memuat...';
+    api('fotoWajahStatus').then(function (r) {
+      if (S.hal !== 'wajah') return;
+      if (!(r && r.ok)) { $('wj-info').textContent = (r && r.pesan) || 'Gagal memuat. Periksa sinyal lalu buka lagi.'; return; }
+      WAJAH.tampil = !!r.tampil; WAJAH.sudah = !!r.sudah; simpanLokal('app_wajah', WAJAH);
+      if (r.sudah) { toast('Foto sudah dikirim'); go('materi'); return; }
+      if (!r.tampil) { info('Ditutup', 'Pengumpulan foto wajah sedang ditutup oleh guru.'); go('materi'); return; }
+      $('wj-info').textContent = ''; wjLayar(true);
+    });
+  }
+};
+INIT.push(function () {
+  if (!$('h-wajah')) return;   // halaman tanpa foto wajah (guru, ujian, survei)
+  $('wj-materi').onclick = function () { go('materi'); };
+  $('wj-kamera').onclick = function () { $('wj-file-kamera').click(); };
+  $('wj-galeri').onclick = function () { $('wj-file-galeri').click(); };
+  ['wj-file-kamera', 'wj-file-galeri'].forEach(function (id) {
+    $(id).addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (f) wjFile(f); });
+  });
+  $('wj-kirim').onclick = async function () {
+    if (!WJ.data || WJ.kirim) return;
+    if (!(await tanya('Kirim foto wajah?', 'Foto hanya bisa dikirim satu kali. Bila salah, minta guru mereset.', 'Kirim', 'Periksa lagi'))) return;
+    WJ.kirim = true;
+    var b = $('wj-kirim'); sibuk(b, true, 'Mengirim...');
+    var r = await api('fotoWajahKirim', { data: WJ.data.split(',')[1] });
+    sibuk(b, false); WJ.kirim = false;
+    if (r && r.ok) { WAJAH.sudah = true; simpanLokal('app_wajah', WAJAH); WJ.data = ''; toast('Foto terkirim. Terima kasih!'); go('materi'); }
+    else if (r && r.sudah) { WAJAH.sudah = true; simpanLokal('app_wajah', WAJAH); info('Sudah terkirim', r.pesan); go('materi'); }
+    else if (r && r.ditutup) { WAJAH.tampil = false; simpanLokal('app_wajah', WAJAH); info('Ditutup', r.pesan); go('materi'); }
+    else info('Gagal mengirim', (r && r.pesan) || 'Coba lagi. Foto kamu masih ada di layar ini.');
+    wjGambar();
+  };
+});
+
 // ===================== VOTING GURU (MENU GURU) =====================
 var GV = { tampil: false, tahap: 0 };
 var GV_JUARA = [{ t: 1, id: 'gv-j3', j: 3 }, { t: 2, id: 'gv-j2', j: 2 }, { t: 3, id: 'gv-j1', j: 1 }];
@@ -2753,6 +2823,78 @@ INIT.push(function () {
   $('al-kelas').options[0].insertAdjacentHTML('afterend', '<option value="SEMUA">Semua kelas</option>');
   $('al-kelas').onchange = muatAlasan;
   $('al-kembali').onclick = function () { go('guruMenu'); };
+});
+
+// ===================== FOTO WAJAH (MENU GURU) =====================
+var GW = { tampil: true };
+function gambarGuruWajah(r) {
+  $('gw-tampil').textContent = GW.tampil ? '👁️ Kartu foto wajah TAMPIL untuk murid (tekan untuk menyembunyikan)' : '🙈 Kartu foto wajah DISEMBUNYIKAN dari murid (tekan untuk menampilkan)';
+  if (r) $('gw-info').textContent = r.jumlah + ' murid sudah mengirim foto wajah.';
+}
+function ubahGuruWajah(data, pesan) {
+  return api('guruFotoWajahTampil', data).then(function (r) {
+    if (r && r.ok) { GW.tampil = r.tampil; gambarGuruWajah(r); if (pesan) toast(pesan(r)); }
+    else { $('gw-info').textContent = (r && r.pesan) || 'Gagal memuat.'; toast((r && r.pesan) || 'Gagal mengubah'); }
+  });
+}
+PAGES.guruWajah = {
+  buka: function () {
+    if (!cekGuru() || !$('gw-tampil')) return;
+    $('gw-info').textContent = 'Memuat...';
+    ubahGuruWajah({});
+  }
+};
+INIT.push(function () {
+  if (!$('h-guruWajah')) return;
+  $('gw-kembali').onclick = function () { go('guruMenu'); };
+  $('gw-tampil').onclick = function () { ubahGuruWajah({ tampil: !GW.tampil }, function (r) { return r.tampil ? 'Kartu foto wajah ditampilkan' : 'Kartu foto wajah disembunyikan'; }); };
+});
+
+// Klik nama murid di Rekap nilai: lihat foto wajah, dan reset bila salah
+function bukaWajahGuru(id, nama, tombol) {
+  if (!id) { toast('Data murid belum lengkap. Pasang Code.gs terbaru lalu muat ulang.'); return; }
+  dialogTerbuka++;
+  var buka = true, o = document.createElement('div'); o.className = 'overlay';
+  o.innerHTML = '<div class="modal"><h3></h3><div class="wg-kotak">Memuat foto...</div><div class="galat"></div>' +
+    '<button type="button" class="btn sekunder wg-reset" style="display:none">🗑️ Reset foto</button><button type="button" class="btn wg-tutup">Tutup</button></div>';
+  o.querySelector('h3').textContent = nama;
+  document.body.appendChild(o);
+  var kotak = o.querySelector('.wg-kotak'), reset = o.querySelector('.wg-reset'), galat = o.querySelector('.galat');
+  function tutup() { if (!buka) return; buka = false; document.body.removeChild(o); dialogTerbuka--; }
+  function isi(r) {
+    kotak.innerHTML = '';
+    if (r.ada && r.data) {
+      var im = new Image(); im.src = r.data; im.alt = 'Foto wajah ' + nama; kotak.appendChild(im);
+      var k = document.createElement('div'); k.className = 'wg-ket';
+      k.textContent = 'Kelas ' + (r.kelas || '') + (r.waktu ? ' · dikirim ' + r.waktu : ''); kotak.appendChild(k);
+      reset.style.display = '';
+    } else if (r.ada) { kotak.textContent = 'Foto tidak bisa dibuka dari Drive. Reset, lalu minta murid mengirim ulang.'; reset.style.display = ''; }
+    else { kotak.textContent = 'Belum upload foto wajah.'; reset.style.display = 'none'; }
+  }
+  o.querySelector('.wg-tutup').onclick = tutup;
+  reset.onclick = async function () {
+    if (!(await tanya('Reset foto wajah?', nama + '\nFoto dihapus. Murid bisa mengirim foto lagi.', 'Reset', 'Batal'))) return;
+    sibuk(reset, true, 'Menghapus...'); galat.textContent = '';
+    var r = await api('guruFotoWajahReset', { id: id });
+    sibuk(reset, false);
+    if (r && r.ok) {
+      if (buka) isi({ ada: false });
+      var td = tombol && tombol.parentNode, cam = td && td.querySelector('.rk-cam'); if (cam) cam.remove();
+      toast('Foto direset');
+    } else if (buka) galat.textContent = (r && r.pesan) || 'Gagal mereset.';
+  };
+  api('guruFotoWajah', { id: id }).then(function (r) {
+    if (!buka) return;
+    if (!(r && r.ok)) { kotak.textContent = (r && r.pesan) || 'Gagal memuat foto.'; return; }
+    isi(r);
+  });
+}
+INIT.push(function () {
+  if (!$('rk-tabel')) return;   // hanya halaman guru yang punya rekap semua materi
+  $('rk-tabel').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.rk-nama') : null;
+    if (b) bukaWajahGuru(b.dataset.id, b.dataset.nama, b);
+  });
 });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(function () {}); }
