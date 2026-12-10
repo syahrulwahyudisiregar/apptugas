@@ -1043,7 +1043,7 @@ var HALAMAN_MASUK = (MODE === 'guru' || MODE === 'gurusurvei') ? 'guruLogin' : '
 
 
 var API_URL = 'https://script.google.com/macros/s/AKfycbwI0ZmnStm9K8N5d54A6ZdctFu9hcX2v2G_k3XRIO_7tWkS5kaHjM95Z-u3igTRd4QrgA/exec';
-var VERSI = 'Version.Reg06';
+var VERSI = 'Version.Reg07';
 var SEKOLAH = 'SMPN 7 PADANGSIDIMPUAN';
 var PANJANG_PW = 6;
 var KELAS = [];
@@ -1446,7 +1446,17 @@ async function bukaMateri(id) {
     else info('Gagal meminta remedi', (rm && rm.pesan) || 'Coba lagi.');
     return;
   }
-  if (st.status === 'dikerjakan') { if (id === 'ujian') await ujianGerbang(false); go('soal', id); return; }
+  if (st.status === 'dikerjakan') {
+    // Sedang remedi: nilai sebelumnya masih bisa dilihat dulu, baru lanjut mengerjakan
+    if (id !== 'ujian' && semuaNilaiSt(st).length) {
+      var lanjut = await dialog('Nilai ' + m.judul, ringkasNilai(st) + '\n\nRemedi sedang dikerjakan.', [
+        { t: 'Lanjut Mengerjakan', v: true }, { t: 'Tutup', v: false, g: 'sekunder' }
+      ]);
+      if (!lanjut) return;
+    }
+    if (id === 'ujian') await ujianGerbang(false);
+    go('soal', id); return;
+  }
 
   // Terkunci: minta kode
   var galat = '';
