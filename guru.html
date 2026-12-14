@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest-guru.webmanifest">
 <link rel="icon" href="icon-guru-192.png">
 <link rel="apple-touch-icon" href="icon-guru-192.png">
-<link rel="stylesheet" href="style.css?v=Reg08">
+<link rel="stylesheet" href="style.css?v=Reg09">
 </head>
 <body>
 
@@ -286,7 +286,7 @@ body.guru .wadah{padding-top:max(54px,calc(env(safe-area-inset-top) + 46px))}
       <button class="menu-kartu" data-go="guruRekapMenu"><span>📊</span>Rekap nilai</button>
       <button class="menu-kartu" data-go="guruVoting"><span>🗳️</span>Voting guru</button>
       <button class="menu-kartu" data-go="guruAlasan"><span>💬</span>Alasan voting</button>
-      <button class="menu-kartu" data-go="guruWajah"><span>📷</span>Foto wajah</button>
+      <button class="menu-kartu" data-go="guruWajah"><span>🗂️</span>Unggahan murid</button>
     </div>
     <button id="gm-keluar" class="btn sekunder">Keluar</button>
   </div>
@@ -339,14 +339,25 @@ body.guru .wadah{padding-top:max(54px,calc(env(safe-area-inset-top) + 46px))}
 .wg-kotak{text-align:center;color:var(--abu);margin:10px 0}
 .wg-kotak img{display:block;max-width:100%;max-height:60vh;margin:0 auto;border-radius:12px}
 .wg-ket{font-size:13px;color:var(--abu);margin-top:8px}
+.gvd-reset{margin-top:4px;padding:3px 10px;border:1px solid var(--garis);border-radius:8px;background:#fff;font:inherit;font-size:12px;color:var(--merah,#dc2626);cursor:pointer}
 </style>
 <div id="h-guruWajah" class="halaman">
   <div class="wadah">
-    <h1 class="judul-sekolah">Foto Wajah</h1>
+    <h1 class="judul-sekolah">Unggahan Murid</h1>
     <div class="kartu">
+      <h3 style="margin:0 0 8px">📷 Foto wajah</h3>
       <div id="gw-info" class="info"></div>
       <button id="gw-tampil" class="btn sekunder" type="button"></button>
       <p class="nl">Untuk melihat foto: buka menu Rekap nilai, pilih kelas, lalu tekan nama murid.</p>
+    </div>
+    <div class="kartu">
+      <h3 style="margin:0 0 8px">🎬 Video keseharian</h3>
+      <div id="gvd-info" class="info"></div>
+      <button id="gvd-tampil" class="btn sekunder" type="button"></button>
+      <label for="gvd-kelas">Lihat daftar murid per kelas</label>
+      <select id="gvd-kelas"></select>
+      <div id="gvd-daftar" style="margin-top:10px"></div>
+      <p class="nl">Video disimpan privat di Drive (folder Video Keseharian). Tombol Buka video hanya bisa memutar bila akun Google kamu punya izin ke folder itu. Maksimal 15 MB per video. Tidak dinilai.</p>
     </div>
     <button id="gw-kembali" class="btn sekunder">Kembali ke menu</button>
   </div>
@@ -542,6 +553,6 @@ body.guru .wadah{padding-top:max(54px,calc(env(safe-area-inset-top) + 46px))}
 
 <!-- ===================== BANK SOAL (tempel isi file apa adanya) ===================== -->
 <script>window.MODE = 'guru';</script>
-<script src="app.js?v=Reg08"></script>
+<script src="app.js?v=Reg09"></script>
 </body>
 </html>

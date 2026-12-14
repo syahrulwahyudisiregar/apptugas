@@ -1051,7 +1051,7 @@ function supPangkat(n) { return String(n).split('').map(function (d) { return SU
 
 
 var API_URL = 'https://script.google.com/macros/s/AKfycbwI0ZmnStm9K8N5d54A6ZdctFu9hcX2v2G_k3XRIO_7tWkS5kaHjM95Z-u3igTRd4QrgA/exec';
-var VERSI = 'Version.Reg08';
+var VERSI = 'Version.Reg09';
 var SEKOLAH = 'SMPN 7 PADANGSIDIMPUAN';
 var PANJANG_PW = 6;
 var KELAS = [];
@@ -1185,7 +1185,7 @@ document.addEventListener('click', function (e) {
   go(KEMBALI_GURU[S.hal] || 'guruMenu');
 });
 function keluar() {
-  hapusLokal('app_status'); hapusLokal('app_voting'); hapusLokal('app_wajah'); VOTING = { tampil: false }; WAJAH = { tampil: false }; if (typeof STATUS_MATERI !== 'undefined') STATUS_MATERI = {};
+  hapusLokal('app_status'); hapusLokal('app_voting'); hapusLokal('app_wajah'); hapusLokal('app_video'); VOTING = { tampil: false }; WAJAH = { tampil: false }; VIDEO = { tampil: false }; if (typeof STATUS_MATERI !== 'undefined') STATUS_MATERI = {};
   S.token = ''; S.murid = null; S.role = null; S.param = null;
   go(HALAMAN_MASUK);
 }
@@ -1333,6 +1333,7 @@ window.addEventListener('load', boot);
 var STATUS_MATERI = {};
 var VOTING = { tampil: false };
 var WAJAH = { tampil: false };   // kartu Foto Wajah: tampil dan sudah dikirim atau belum
+var VIDEO = { tampil: false };   // kartu Video Keseharian: tampil dan sudah dikirim atau belum
 var LABEL_STATUS = { terkunci: 'Terkunci', dikerjakan: 'Sedang dikerjakan', menunggu: 'Menunggu dicek', nilai: 'Nilai tampil' };
 
 function semuaNilaiSt(st) {
@@ -1379,9 +1380,19 @@ function kartuWajah() {
     '<div class="ikon">📷</div><div class="isi"><b>Foto Wajah</b>' +
     '<span class="lencana ' + (sudah ? 'terkunci' : 'dikerjakan') + '">' + (sudah ? 'Sudah dikirim' : 'Belum dikirim') + '</span></div></button></div>';
 }
+function kartuVideo() {
+  if (MODE_UJIAN || !VIDEO || !VIDEO.tampil) return '';
+  var sudah = !!VIDEO.sudah;
+  return '<div class="kartu' + (sudah ? ' vt-mati' : '') + '"><button class="kartu-materi" data-id="video">' +
+    '<div class="ikon">🎬</div><div class="isi"><b>Video Keseharian</b>' +
+    '<span class="lencana ' + (sudah ? 'terkunci' : 'dikerjakan') + '">' + (sudah ? 'Sudah dikirim' : 'Belum dikirim') + '</span>' +
+    (sudah ? '' : '<span style="display:block;font-size:12px;color:var(--abu);margin-top:6px;line-height:1.3">Maksimal ukuran video 15 MB. Kecilkan dulu videonya sebelum diunggah.</span>') +
+    '</div></button></div>';
+}
 function gambarMateri() {
   var h = '';
   h += kartuWajah();
+  h += kartuVideo();
   h += kartuVoting();
   var urut = MATERI.slice().sort(function (a, b) {
     var sa = STATUS_MATERI[a.id] || {}, sb = STATUS_MATERI[b.id] || {};
@@ -1407,8 +1418,8 @@ function gambarMateri() {
 function muatStatusMateri() {
   $('mt-info').textContent = 'Memuat status materi...';
   return api('statusMateri').then(function (r) {
-    if (r && r.ok) { STATUS_MATERI = r.materi || {}; VOTING = r.voting || { tampil: false }; WAJAH = r.wajah || { tampil: false }; $('mt-info').textContent = ''; simpanLokal('app_status', STATUS_MATERI); simpanLokal('app_voting', VOTING); simpanLokal('app_wajah', WAJAH); }
-    else { STATUS_MATERI = bacaLokal('app_status', {}); VOTING = bacaLokal('app_voting', { tampil: false }); WAJAH = bacaLokal('app_wajah', { tampil: false }); $('mt-info').textContent = (r && r.pesan) || 'Gagal memuat status.'; }
+    if (r && r.ok) { STATUS_MATERI = r.materi || {}; VOTING = r.voting || { tampil: false }; WAJAH = r.wajah || { tampil: false }; VIDEO = r.video || { tampil: false }; $('mt-info').textContent = ''; simpanLokal('app_status', STATUS_MATERI); simpanLokal('app_voting', VOTING); simpanLokal('app_wajah', WAJAH); simpanLokal('app_video', VIDEO); }
+    else { STATUS_MATERI = bacaLokal('app_status', {}); VOTING = bacaLokal('app_voting', { tampil: false }); WAJAH = bacaLokal('app_wajah', { tampil: false }); VIDEO = bacaLokal('app_video', { tampil: false }); $('mt-info').textContent = (r && r.pesan) || 'Gagal memuat status.'; }
     gambarMateri();
   });
 }
@@ -1440,6 +1451,7 @@ function mintaKode(judulMateri, pesanGalat) {
 async function bukaMateri(id) {
   if (id === 'voting') { if (VOTING && VOTING.sudah) toast('Kamu sudah memilih'); else go('voting'); return; }
   if (id === 'wajah') { if (WAJAH && WAJAH.sudah) toast('Foto sudah dikirim'); else go('wajah'); return; }
+  if (id === 'video') { if (VIDEO && VIDEO.sudah) toast('Video sudah dikirim'); else go('video'); return; }
   var m = MATERI.filter(function (x) { return x.id === id; })[0];
   var st = STATUS_MATERI[id] || { status: 'terkunci' };
 
@@ -1495,6 +1507,7 @@ PAGES.materi = {
     STATUS_MATERI = bacaLokal('app_status', {});
     VOTING = bacaLokal('app_voting', { tampil: false });
     WAJAH = bacaLokal('app_wajah', { tampil: false });
+    VIDEO = bacaLokal('app_video', { tampil: false });
     gambarMateri();
     muatStatusMateri();
   }
@@ -3037,6 +3050,134 @@ INIT.push(function () {
   };
 });
 
+// ===================== VIDEO KESEHARIAN (MURID) =====================
+// Satu video per murid, sekali kirim, tidak dinilai. Murid mengecilkan video sendiri (maks 15 MB). Tidak ada kompres di aplikasi.
+var VD = { file: null, url: '', kirim: false };
+var VD_MAKS = 15 * 1024 * 1024;
+function vdMb(n) { return (n / 1048576).toFixed(1).replace('.', ','); }
+function vdLayar(isi) {   // true = tampilkan isian dan tombol Kirim, false = memuat atau galat
+  $('vd-isi').style.display = isi ? '' : 'none';
+  $('vd-bar-bawah').style.display = isi ? '' : 'none';
+  window.scrollTo(0, 0);
+}
+function vdBersih() {
+  if (VD.url) { try { URL.revokeObjectURL(VD.url); } catch (e) {} }
+  VD.url = ''; VD.file = null;
+}
+function vdProgres(persen, teks, galat) {   // persen null = sembunyikan
+  var k = $('vd-prog');
+  if (persen === null) { k.style.display = 'none'; return; }
+  k.style.display = '';
+  $('vd-isi-bar').style.width = persen + '%';
+  $('vd-isi-bar').classList.toggle('vd-galat-bar', !!galat);
+  $('vd-teks').textContent = teks || '';
+}
+function vdKunci(kunci) {   // kunci = sedang mengirim: semua tombol mati
+  $('vd-pilih').disabled = kunci;
+  $('vd-kirim').disabled = kunci || !VD.file;
+}
+function vdGambar() {
+  var box = $('vd-pratinjau'), ada = !!VD.file;
+  box.innerHTML = '';
+  if (ada && VD.url) {
+    var v = document.createElement('video');
+    v.controls = true; v.preload = 'metadata'; v.setAttribute('playsinline', ''); v.src = VD.url;
+    box.appendChild(v);
+  } else box.textContent = ada ? 'Video dipilih (pratinjau tidak tersedia di HP ini)' : 'Belum ada video';
+  $('vd-nama').textContent = ada ? (VD.file.name || 'video') + ' · ' + vdMb(VD.file.size) + ' MB' : '';
+  vdKunci(VD.kirim);
+}
+function vdPilih(file) {
+  setGalat('vd-galat', '');
+  if (!file) return;
+  var jenisOk = /^video\//.test(file.type || '') || /\.(mp4|mov|m4v|3gp|webm)$/i.test(file.name || '');
+  if (!jenisOk) { setGalat('vd-galat', 'Berkas harus berupa video.'); return; }
+  if (file.size > VD_MAKS) { setGalat('vd-galat', 'Video terlalu besar (' + vdMb(file.size) + ' MB). Maksimal 15 MB. Kecilkan dulu videonya, lalu pilih lagi.'); return; }
+  if (file.size < 1000) { setGalat('vd-galat', 'Video tidak valid. Pilih video lain.'); return; }
+  vdBersih(); VD.file = file;
+  try { VD.url = URL.createObjectURL(file); } catch (e) { VD.url = ''; }
+  vdProgres(null);
+  vdGambar();
+}
+function vdSukses() {
+  VIDEO.tampil = true; VIDEO.sudah = true; simpanLokal('app_video', VIDEO);
+  VD.kirim = false; vdBersih();
+  vdProgres(100, 'Video berhasil terkirim. Terima kasih!');
+  toast('Video terkirim. Terima kasih!');
+  setTimeout(function () { if (S.hal === 'video') go('materi'); }, 1200);
+}
+function vdGagal(pesan) {
+  VD.kirim = false;
+  vdProgres(0, pesan, true);
+  vdGambar();
+  // Balasan server bisa hilang padahal video sudah tersimpan: periksa dulu sebelum murid mengulang.
+  api('videoStatus').then(function (r) { if (r && r.ok && r.sudah && S.hal === 'video') vdSukses(); });
+}
+function vdKirim() {
+  if (!VD.file || VD.kirim) return;
+  if (VD.file.size > VD_MAKS) { setGalat('vd-galat', 'Video lebih dari 15 MB. Kecilkan dulu videonya.'); return; }
+  var file = VD.file;
+  VD.kirim = true; setGalat('vd-galat', ''); vdKunci(true);
+  vdProgres(0, 'Menyiapkan video...');
+  var rd = new FileReader();
+  rd.onerror = function () { vdGagal('Video tidak bisa dibaca. Pilih video lagi.'); };
+  rd.onload = function () {
+    var hasil = String(rd.result || ''), b64 = hasil.slice(hasil.indexOf(',') + 1);
+    // Badan permintaan disusun langsung (tanpa JSON.stringify seluruh data) supaya tidak ada salinan 20 MB tambahan di memori HP.
+    var body = '{"aksi":"videoKirim","token":' + JSON.stringify(S.token || '') + ',"data":"' + b64 + '"}';
+    b64 = ''; hasil = '';
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', API_URL);
+    xhr.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');   // sama seperti api(): tanpa preflight CORS
+    xhr.timeout = 600000;
+    xhr.upload.onprogress = function (e) {
+      if (!e.lengthComputable) return;
+      var persen = Math.min(100, Math.round(e.loaded / e.total * 100));
+      vdProgres(persen, 'Mengirim... ' + persen + '%');
+    };
+    xhr.upload.onload = function () { vdProgres(100, 'Menyimpan di server... jangan tutup halaman ini'); };
+    xhr.onload = function () {
+      var r = null;
+      try { r = JSON.parse(xhr.responseText); } catch (e) { r = null; }
+      if (r && r.sesiHabis) { VD.kirim = false; toast('Sesi berakhir, silakan masuk lagi'); keluar(); return; }
+      if (r && r.ok) { vdSukses(); return; }
+      if (r && r.sudah) { VIDEO.sudah = true; simpanLokal('app_video', VIDEO); VD.kirim = false; vdBersih(); info('Sudah terkirim', r.pesan); go('materi'); return; }
+      if (r && r.ditutup) { VIDEO.tampil = false; simpanLokal('app_video', VIDEO); VD.kirim = false; vdBersih(); info('Ditutup', r.pesan); go('materi'); return; }
+      vdGagal((r && r.pesan) || 'Gagal mengirim video. Coba lagi.');
+    };
+    xhr.onerror = function () { vdGagal('Koneksi terputus. Periksa sinyal, lalu coba kirim lagi.'); };
+    xhr.ontimeout = function () { vdGagal('Pengiriman terlalu lama. Periksa sinyal, lalu coba kirim lagi.'); };
+    xhr.send(body);
+  };
+  rd.readAsDataURL(file);
+}
+PAGES.video = {
+  buka: function () {
+    if (MODE_UJIAN || S.role !== 'murid' || !S.token || !$('h-video')) { go('materi'); return; }
+    vdBersih(); VD.kirim = false; setGalat('vd-galat', ''); vdProgres(null); vdLayar(false); vdGambar();
+    $('vd-info').textContent = 'Memuat...';
+    api('videoStatus').then(function (r) {
+      if (S.hal !== 'video') return;
+      if (!(r && r.ok)) { $('vd-info').textContent = (r && r.pesan) || 'Gagal memuat. Periksa sinyal lalu buka lagi.'; return; }
+      VIDEO.tampil = !!r.tampil; VIDEO.sudah = !!r.sudah; simpanLokal('app_video', VIDEO);
+      if (r.sudah) { toast('Video sudah dikirim'); go('materi'); return; }
+      if (!r.tampil) { info('Ditutup', 'Pengumpulan video sedang ditutup oleh guru.'); go('materi'); return; }
+      $('vd-info').textContent = ''; vdLayar(true);
+    });
+  }
+};
+INIT.push(function () {
+  if (!$('h-video')) return;   // halaman tanpa video (guru, ujian, survei)
+  $('vd-materi').onclick = function () { if (VD.kirim) { toast('Tunggu sampai video selesai terkirim'); return; } go('materi'); };
+  $('vd-pilih').onclick = function () { if (!VD.kirim) $('vd-file').click(); };
+  $('vd-file').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (f && !VD.kirim) vdPilih(f); });
+  $('vd-kirim').onclick = async function () {
+    if (!VD.file || VD.kirim) return;
+    if (!(await tanya('Kirim video?', 'Video hanya bisa dikirim satu kali. Bila salah, minta guru mereset.', 'Kirim', 'Periksa lagi'))) return;
+    vdKirim();
+  };
+});
+
 // ===================== VOTING GURU (MENU GURU) =====================
 var GV = { tampil: false, tahap: 0 };
 var GV_JUARA = [{ t: 1, id: 'gv-j3', j: 3 }, { t: 2, id: 'gv-j2', j: 2 }, { t: 3, id: 'gv-j1', j: 1 }];
@@ -3136,12 +3277,66 @@ PAGES.guruWajah = {
     if (!cekGuru() || !$('gw-tampil')) return;
     $('gw-info').textContent = 'Memuat...';
     ubahGuruWajah({});
+    if ($('gvd-tampil')) { $('gvd-info').textContent = 'Memuat...'; ubahGuruVideo({}); }
   }
 };
 INIT.push(function () {
   if (!$('h-guruWajah')) return;
   $('gw-kembali').onclick = function () { go('guruMenu'); };
   $('gw-tampil').onclick = function () { ubahGuruWajah({ tampil: !GW.tampil }, function (r) { return r.tampil ? 'Kartu foto wajah ditampilkan' : 'Kartu foto wajah disembunyikan'; }); };
+});
+
+// ===================== VIDEO KESEHARIAN (MENU GURU) =====================
+// Tampil/sembunyikan kartu, daftar murid per kelas, tombol buka video (tautan Drive privat), dan reset.
+var GVD = { tampil: false };
+function gambarGuruVideo(r) {
+  $('gvd-tampil').textContent = GVD.tampil ? '👁️ Kartu video keseharian TAMPIL untuk murid (tekan untuk menyembunyikan)' : '🙈 Kartu video keseharian DISEMBUNYIKAN dari murid (tekan untuk menampilkan)';
+  if (r) $('gvd-info').textContent = r.jumlah + ' murid sudah mengirim video.';
+}
+function ubahGuruVideo(data, pesan) {
+  return api('guruVideoTampil', data).then(function (r) {
+    if (r && r.ok) { GVD.tampil = r.tampil; gambarGuruVideo(r); if (pesan) toast(pesan(r)); }
+    else { $('gvd-info').textContent = (r && r.pesan) || 'Gagal memuat.'; toast((r && r.pesan) || 'Gagal mengubah'); }
+  });
+}
+function muatDaftarVideo() {
+  var k = $('gvd-kelas').value, box = $('gvd-daftar');
+  if (!k) { box.innerHTML = ''; return; }
+  box.textContent = 'Memuat...';
+  api('guruVideoDaftar', { kelas: k }).then(function (r) {
+    if ($('gvd-kelas').value !== k) return;   // guru sudah memilih kelas lain
+    if (!(r && r.ok)) { box.textContent = (r && r.pesan) || 'Gagal memuat daftar.'; return; }
+    if (!r.baris.length) { box.textContent = 'Belum ada murid di kelas ini.'; return; }
+    var h = '<p class="nl">' + r.sudah + ' dari ' + r.baris.length + ' murid sudah mengirim video.</p>' +
+      '<div class="gulir"><table class="tbl"><thead><tr><th style="width:11%">No</th><th>Nama</th><th style="width:38%">Video</th></tr></thead><tbody>';
+    r.baris.forEach(function (x, i) {
+      var aman = x.url && x.url.indexOf('https://drive.google.com/') === 0;   // hanya tautan Drive yang dibuat server
+      h += '<tr><td>' + (i + 1) + '</td><td>' + esc(x.nama) + '</td><td>';
+      if (x.sudah && aman) {
+        h += '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">▶ Buka video</a><br><small>' + esc(x.waktu) + (x.mb !== '' ? ' · ' + esc(x.mb) + ' MB' : '') + '</small><br>' +
+          '<button type="button" class="gvd-reset" data-id="' + esc(x.id) + '" data-nama="' + esc(x.nama) + '">Reset</button>';
+      } else if (x.sudah) {
+        h += 'Sudah kirim<br><button type="button" class="gvd-reset" data-id="' + esc(x.id) + '" data-nama="' + esc(x.nama) + '">Reset</button>';
+      } else h += '<span style="color:var(--abu)">Belum</span>';
+      h += '</td></tr>';
+    });
+    box.innerHTML = h + '</tbody></table></div>';
+  });
+}
+INIT.push(function () {
+  if (!$('gvd-tampil')) return;   // hanya halaman guru yang punya kontrol video
+  isiKelas($('gvd-kelas'));
+  $('gvd-tampil').onclick = function () { ubahGuruVideo({ tampil: !GVD.tampil }, function (r) { return r.tampil ? 'Kartu video ditampilkan' : 'Kartu video disembunyikan'; }); };
+  $('gvd-kelas').onchange = muatDaftarVideo;
+  $('gvd-daftar').addEventListener('click', async function (e) {
+    var b = e.target.closest ? e.target.closest('.gvd-reset') : null;
+    if (!b) return;
+    if (!(await tanya('Reset video?', b.dataset.nama + '\nVideo dihapus. Murid bisa mengirim video lagi.', 'Reset', 'Batal'))) return;
+    sibuk(b, true, 'Menghapus...');
+    var r = await api('guruVideoReset', { id: b.dataset.id });
+    if (r && r.ok) { toast('Video direset'); muatDaftarVideo(); ubahGuruVideo({}); }
+    else { sibuk(b, false); toast((r && r.pesan) || 'Gagal mereset'); }
+  });
 });
 
 // Klik nama murid di Rekap nilai: lihat foto wajah, dan reset bila salah

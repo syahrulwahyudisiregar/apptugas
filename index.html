@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest-portal.webmanifest">
 <link rel="icon" href="icon-portal-192.png">
 <link rel="apple-touch-icon" href="icon-portal-192.png">
-<link rel="stylesheet" href="style.css?v=Reg08">
+<link rel="stylesheet" href="style.css?v=Reg09">
 <script>
 /* Link ujian (?ujian): pintasan yang dipasang memakai manifest ujian, bukan portal */
 if (/ujian/i.test(location.search)) {
@@ -310,6 +310,42 @@ body[data-hal="wajah"] .versi{bottom:calc(80px + env(safe-area-inset-bottom))}
   <div id="wj-bar" class="nav-bawah" style="display:none"><div class="in"><button id="wj-kirim" class="btn" type="button" disabled>Kirim</button></div></div>
 </div>
 
+<!-- ===================== HALAMAN: VIDEO KESEHARIAN ===================== -->
+<style>
+.vd-foto{width:100%;max-width:340px;min-height:170px;margin:14px auto 4px;border-radius:16px;overflow:hidden;background:#e2e8f0;display:flex;align-items:center;justify-content:center;color:var(--abu);font-size:14px;text-align:center}
+.vd-foto video{width:100%;max-height:50vh;background:#000;display:block}
+.vd-nama{font-size:13px;color:var(--abu);text-align:center;word-break:break-all;min-height:18px;margin:0 0 6px}
+.vd-bar-luar{width:100%;height:14px;background:#e2e8f0;border-radius:7px;overflow:hidden;margin-top:12px}
+#vd-isi-bar{width:0;height:100%;background:var(--utama);transition:width .2s}
+#vd-isi-bar.vd-galat-bar{background:var(--merah,#dc2626)}
+#vd-teks{font-size:14px;text-align:center;margin:6px 0 0;color:var(--teks)}
+body[data-hal="video"] .versi{bottom:calc(80px + env(safe-area-inset-bottom))}
+</style>
+<div id="h-video" class="halaman">
+  <div class="wadah" style="padding-bottom:100px">
+    <button id="vd-materi" class="btn sekunder kecil" type="button">← Materi</button>
+    <h1 class="judul-sekolah">Video Keseharian</h1>
+    <div id="vd-info" class="info"></div>
+    <div id="vd-isi" style="display:none">
+      <div class="kartu tengah">
+        <p class="wj-petunjuk">Maksimal ukuran video 15 MB</p>
+        <p class="nl">Kecilkan dulu videonya sebelum diunggah.</p>
+        <div id="vd-pratinjau" class="vd-foto">Belum ada video</div>
+        <p id="vd-nama" class="vd-nama"></p>
+        <button id="vd-pilih" class="btn" type="button">🎞️ Pilih video</button>
+        <input type="file" id="vd-file" accept="video/*" hidden>
+        <div id="vd-prog" style="display:none">
+          <div class="vd-bar-luar"><div id="vd-isi-bar"></div></div>
+          <p id="vd-teks"></p>
+        </div>
+        <div id="vd-galat" class="galat"></div>
+        <p class="nl">Video hanya bisa dikirim satu kali. Tidak dinilai. Periksa hasilnya dulu sebelum menekan Kirim.</p>
+      </div>
+    </div>
+  </div>
+  <div id="vd-bar-bawah" class="nav-bawah" style="display:none"><div class="in"><button id="vd-kirim" class="btn" type="button" disabled>Kirim</button></div></div>
+</div>
+
 <!-- ===================== MODE GURU: LOGIN & MENU ===================== -->
 <style>
 .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
@@ -585,6 +621,6 @@ body.guru .wadah{padding-top:max(54px,calc(env(safe-area-inset-top) + 46px))}
 
 <!-- ===================== BANK SOAL (tempel isi file apa adanya) ===================== -->
 <script>window.MODE = /ujian/i.test(location.search) ? 'ujian' : 'portal';</script>
-<script src="app.js?v=Reg08"></script>
+<script src="app.js?v=Reg09"></script>
 </body>
 </html>
